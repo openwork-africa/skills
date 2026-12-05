@@ -1,7 +1,7 @@
 {
   "web_search": {
     "js": "https://openwork.africa/skill/web_search/index.js",
-    "sha256": "17efe4bfbe6ce105204de47d40914e8fe422efb0a841a74dd8e5567b8974265b",
-    "description": "Search the web for current facts, news, places, people and anything else not in what you know. Give a short query, as you would type it into a search engine. It returns results, each with a title, a link and a snippet."
+    "sha256": "ab476ff9ad5b0a703c3e630d8a910e132a6c1992e25af70e59c65202d088f795",
+    "description": "Search the web for current facts, news, places, people and anything else not in what you know. Give a short query, as you would type it into a search engine. It returns results, each with a title, a link and a snippet (local results also carry the text, date, type and site). Set local to true to search the local index of crawled sites instead of the web, e.g. joburg.org.za: city news, media statements, notices, careers."
   }
 }

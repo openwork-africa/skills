@@ -1,30 +1,29 @@
 # web_search
 
-Searches the web with [Tavily](https://tavily.com) (basic search, 6 results) and answers with the passages that best
-match the query, and the pages they are from. Each result's content is cut into passages of about 600 characters
-along paragraph and sentence breaks, and the passages are ranked against the query with BM25 (k1 1.2, b 0.75, words
-lower-cased and lightly stemmed); the best 6 that share a word with the query come back. Ported from zazi's web
-search; it does not crawl or read links.
+Searches through the internal `web` service (`GET {WEB_URL}/search`) and answers with the results, each with a title,
+a link and a snippet (cut to 300 characters); 1 to 10 results, 6 by default.
 
-**Input:** `{ "query": "capital of Lesotho" }`
+**Input:** `{ "query": "capital of Lesotho", "limit": 6 }`
+
+Optional `local` (boolean) searches the local index of crawled sites instead of the web (e.g. joburg.org.za: city
+news, media statements, notices, careers). With it, `site`, `type` (several separated by commas) and `since`
+(`YYYY-MM-DD`) narrow the search. Without `local` they are not sent.
 
 **Result:**
 
 ```json
-{
-  "passages": [{ "text": "Maseru is the capital ...", "url": "https://...", "title": "..." }],
-  "sources": [{ "url": "https://...", "title": "..." }]
-}
+{ "results": [{ "title": "...", "url": "https://...", "snippet": "..." }] }
 ```
+
+With `local`, each result also carries `text` (capped at 1500 characters), `date`, `type` and `site`.
 
 **Environment:**
 
 | name | |
 | --- | --- |
-| `TAVILY_API_KEY` | Sent as `Authorization: Bearer`. A Tavily key, or a relay's own key. |
-| `TAVILY_URL` | Where Tavily is: `https://api.tavily.com` when unset. A relay that answers Tavily's `POST /search` works too. |
+| `WEB_URL` | Base URL of the search service, required. me sets it to its relay, `http://127.0.0.1:48402/tools/web`. |
 
-**Net:** `api.tavily.com`, and a relay on the same machine at `127.0.0.1:48402`.
+**Net:** `127.0.0.1:48402` (the me relay only).
 
 In dm's `tools.json`:
 
@@ -33,7 +32,7 @@ In dm's `tools.json`:
   "web_search": {
     "js": "https://openwork.africa/skill/web_search/index.js",
     "sha256": "<from https://openwork.africa/skill/index.json>",
-    "env": { "TAVILY_API_KEY": "$TAVILY_API_KEY" }
+    "env": { "WEB_URL": "http://127.0.0.1:48402/tools/web" }
   }
 }
 ```
