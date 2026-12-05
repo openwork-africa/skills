@@ -75,3 +75,19 @@ Deno.test("a 500 throws an error that does not include the body", async () => {
 
 // The timeout path is not tested: the 25 second limit is a constant in the skill
 // and cannot be shortened without changing the module.
+
+Deno.test("local sends its filters, and its results also carry text, date, type and site", async () => {
+  const results = [{ title: "T", url: "https://a.test", snippet: "s", text: "t".repeat(2000), date: "2026-01-02", type: "posts", site: "joburg", md_path: "dropped" }];
+  await withStub(() => Response.json({ provider: "local", results }), async (requests) => {
+    const out = await search({ query: "pools", local: true, site: "joburg", since: "2026-01-01" });
+    assertEquals(Object.keys(out.results[0]), ["title", "url", "snippet", "text", "date", "type", "site"]);
+    assertEquals(out.results[0].text.length, 1500);
+    assertEquals(requests[0].searchParams.get("local"), "true");
+    assertEquals(requests[0].searchParams.get("site"), "joburg");
+    assertEquals(requests[0].searchParams.get("since"), "2026-01-01");
+    const web = await search({ query: "pools", site: "joburg" });
+    assertEquals(Object.keys(web.results[0]), ["title", "url", "snippet"]);
+    assertEquals(requests[1].searchParams.has("local"), false);
+    assertEquals(requests[1].searchParams.has("site"), false);
+  });
+});
